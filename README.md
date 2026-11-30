@@ -14,6 +14,17 @@ Answer:    Corporation #34854 (7,820 accounts)
 This is an NLP **semantic parsing** project: the hard part is *schema linking*, grounding the words of a question
 in the labels, relationships and properties of a database the model may never have seen.
 
+## Current version
+
+- **Fine-tuned GAT:** `gat_aml_v3` continues the cross-schema GAT model on a category-balanced financial set.
+  The training code supports separate learning rates for the CodeT5+ backbone and GAT/schema layers.
+- **Financial query repair:** the system proposes schema- and value-aware corrections to generated Cypher,
+  then checks candidates on Neo4j. The raw model query and selected query can both be inspected in the demo.
+- **Streamlit demo:** a focused five-page interface with Overview, Try the model, Results, Method, and Graph
+  schema views. The financial page uses `gat_aml_v3` plus repair; other graphs use the cross-schema GAT model.
+- **Reproducible comparison:** raw GAT and repair-assisted financial evaluations are saved separately in
+  `results/`, alongside the earlier benchmark results used by the charts.
+
 ## Results
 
 On **55 hand-written financial questions** over a Neo4j graph of **5.08 million transfers** built from IBM AMLworld:
@@ -46,7 +57,7 @@ graph LR
     G --> L
     E --> D[CodeT5+ decoder<br/>4 beam candidates]
     L --> D
-    D --> R[Schema/value repair<br/>financial graph]
+    D --> R[Schema/value repair<br/>financial graph only]
     R --> X{Execution check<br/>on Neo4j}
     X --> A[Answer + Cypher]
 ```
@@ -55,14 +66,15 @@ graph LR
 2. **GAT schema encoder (our contribution):** every label, relationship type and property becomes a node; nodes
    attend to the question (schema linking), and two relation-aware GATv2 layers pass this along the schema. The
    node vectors join the encoder output, so the decoder sees both the words and the schema graph.
-3. **Execution check:** beam search proposes 4 queries; each runs on Neo4j (read-only) and the first that returns
-   rows is kept. The reference answer is never used.
-4. **Financial fine-tuning:** the current GAT run starts from the cross-schema checkpoint and trains on 2,000
-   category-balanced financial examples with 1,000 replayed benchmark pairs. The best checkpoint is selected on
-   the benchmark validation graph.
-5. **Schema/value repair:** for financial queries, the app proposes conservative corrections to candidate Cypher
-   before execution. It can normalize stored values, numeric magnitudes and selected projections. The original
-   candidates remain available.
+3. **Financial fine-tuning:** the current GAT run starts from the cross-schema checkpoint and trains on 2,000
+   category-balanced rows sampled from 981 original financial pairs, alongside 1,000 replayed benchmark pairs.
+   The GAT/schema layers use a higher learning rate than the pretrained CodeT5+ backbone. The best checkpoint
+   is selected on the benchmark validation graph, not on the 55 financial questions.
+4. **Schema/value repair:** for financial queries only, the app proposes conservative corrections to candidate
+   Cypher before execution. It can normalize stored values, numeric magnitudes and selected projections. The
+   original candidates remain available.
+5. **Execution check:** beam search proposes 4 queries; candidates run on Neo4j (read-only), and the first that
+   returns rows is kept. The reference answer is never used to choose a query.
 
 | Part | Parameters |
 |---|---|
@@ -78,9 +90,11 @@ graph LR
 | [IBM AMLworld HI-Small](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) (CDLA-Sharing 1.0) | 5,078,345 transfers, 518,581 accounts, 166,207 entities, 30,470 banks | Financial transaction graph |
 | Financial test set (ours, `src/aml_questions.py`) | 55 questions with reference Cypher | Financial evaluation |
 | Original synthetic financial training set (`src/make_aml_train.py`) | 981 question-Cypher pairs | Earlier adaptation |
-| Balanced financial training set (`src/make_aml_train_v2.py`) | 2,000 category-balanced examples | Current GAT adaptation |
+| Balanced financial training set (`src/make_aml_train_v2.py`) | 2,000 resampled rows, 400 per category | Current GAT adaptation |
 
-Datasets and trained models are **not** in this repository (size and licences); see the setup steps below.
+Raw/processed datasets and trained model checkpoints are **not** in this repository (size and licences). The
+saved evaluation JSON files are included, so the Results page can display the measured scores. Running live
+inference requires the checkpoints and Neo4j databases described below.
 
 Financial graph schema:
 
@@ -102,11 +116,12 @@ src/
   serialize.py             write a schema as model input text
   gat_model.py             schema graph + GAT schema encoder
   train_baseline.py        training: baseline, GAT (--gat), fine-tuning (--init_from/--extra)
+                           supports separate --backbone_lr and --gat_lr for GAT runs
   predict.py               beam search, execution check (--exec_guided), scoring
   evaluate.py              execution accuracy, exact match, validity
   aml_questions.py         55 financial test questions
   make_aml_train.py        synthetic financial training data
-  make_aml_train_v2.py     deterministic category balancing for current GAT run
+  make_aml_train_v2.py     deterministic category resampling for current GAT run
   cypher_repair.py         financial schema/value repair candidates
   check_aml.py             financial evaluation
   inference.py, app_utils.py   single-question inference for the demo
@@ -159,6 +174,10 @@ All commands run from the project folder with Neo4j running (PowerShell shown).
 .venv\Scripts\python.exe src\train_baseline.py --gat --run gat_aml_v3 --init_from gat_t5 --extra data/processed/aml_train_v2.jsonl --replay 1000 --epochs 3 --backbone_lr 1e-5 --gat_lr 5e-5
 ```
 
+The reported checkpoint is `models/gat_aml_v3/best` (epoch 0). Training resumes from `last.pt` if the same run
+name already exists; use a new run name for a fresh experiment. Neo4j must be available during training because
+checkpoint selection executes validation queries.
+
 **Evaluate on the financial test set**
 
 ```bash
@@ -172,8 +191,10 @@ All commands run from the project folder with Neo4j running (PowerShell shown).
 .venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-Open http://localhost:8501, choose a database, and type a question or click a sample. The app shows the answer, with
-the generated Cypher in an expander. It uses `gat_aml_v3` with schema/value repair for the financial graph.
+Open http://localhost:8501. The Overview introduces the project, Try the model accepts a question or an example,
+Results compares the saved evaluations, Method explains the pipeline, and Graph schema explores the database
+structure. The demo shows the answer and the generated Cypher in an expander; when the selected query differs from
+the raw top GAT candidate, both are visible. It uses `gat_aml_v3` with schema/value repair for the financial graph.
 The trained checkpoints and Neo4j databases are local assets, so a clone needs the setup in [SETUP.md](SETUP.md)
 and a trained or copied `models/gat_aml_v3/best` checkpoint before the live demo can answer questions.
 
@@ -183,19 +204,6 @@ and a trained or copied `models/gat_aml_v3/best` checkpoint before the live demo
 - Long questions with several conditions remain hard (complex retrieval).
 - The repair-assisted financial result needs an independent held-out evaluation set.
 - Future work: broader value linking, grammar-constrained decoding, schema augmentation, real banking data.
-
-## Team
-
-Team 15, School of Computer Science and Engineering, RV University, Bengaluru
-
-| Name | USN |
-|---|---|
-| R Muni Disnitha | 1RUA24CSE0345 |
-| Saanvi Mahipati | 1RUA24CSE0389 |
-| Sanjana B | 1RUA24CSE0408 |
-| Sanjana Gothe | 1RUA24CSE0410 |
-
-Guide: Prof. Priyanka S Shivaramaiah
 
 ## Acknowledgements
 
