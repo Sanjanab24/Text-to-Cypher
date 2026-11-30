@@ -15,7 +15,7 @@ DATA = ROOT / "data/processed/mtq"
 
 MODELS = {"baseline": ("baseline_t5", "Baseline (CodeT5+)"), "gat": ("gat_t5", "GAT model (ours)")}
 # the financial graph uses the models fine-tuned on synthetic financial pairs (domain adaptation)
-ADAPTED = {"baseline": "baseline_aml", "gat": "gat_aml"}
+ADAPTED = {"baseline": "baseline_aml", "gat": "gat_aml_v3"}
 
 # graph key -> (display name, how the model relates to it)
 GRAPHS = {

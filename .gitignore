@@ -14,3 +14,8 @@ kaggle.json
 .claude/
 *.pptx
 paper/
+snapshots/
+
+# Retained locally for comparison with the current GAT run
+results/aml_check_adapted.json
+results/gat_aml/train_log.jsonl

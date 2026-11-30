@@ -1,53 +1,43 @@
+"""Project landing page for the financial text-to-Cypher demo."""
 import json
 
 import streamlit as st
 
 from app_utils import RESULTS
 
-st.markdown("#### Ask a graph database a question in plain English, and get the Cypher query that answers it.")
-st.caption("Graph Attention Transformer Framework for Natural Language to Cypher Query Generation in Financial "
-           "Transaction Graphs · Team 15: Sanjana B, R Muni Disnitha, Saanvi Mahipati, Sanjana Gothe · "
-           "Guide: Prof. Priyanka S Shivaram")
 
-with st.container(border=True):
-    st.markdown("**Example** on the financial transaction graph (5.1 million transfers)")
-    left, mid, right = st.columns([1, 1.6, 1], vertical_alignment="center")
-    left.markdown(":material/chat: **Question**\n\nWhich entity owns the most accounts?")
-    mid.code("MATCH (e:Entity)-[:OWNS]->(a:Account)\nRETURN e.name, count(a) AS accounts\n"
-             "ORDER BY accounts DESC LIMIT 1", language="cypher")
-    right.markdown(":material/table: **Answer**\n\nCorporation #34854, 7,820 accounts")
-
-st.markdown("##### Why it is hard")
-c1, c2, c3 = st.columns(3)
-with c1.container(border=True, height="stretch"):
-    st.markdown(":material/translate: **Different words**")
-    st.caption("People say \"entity\", \"bank country\", \"laundering\"; the database says Entity.name, "
-               "Bank.country, TRANSFERRED_TO.is_laundering.")
-with c2.container(border=True, height="stretch"):
-    st.markdown(":material/hub: **Paths, not tables**")
-    st.caption("\"Accounts per bank country\" means following Account -HELD_AT-> Bank before counting.")
-with c3.container(border=True, height="stretch"):
-    st.markdown(":material/new_releases: **New databases**")
-    st.caption("Every database has its own schema; the model must link words to a schema it may never have seen.")
-
-st.markdown("##### Results")
-unseen = json.load(open(RESULTS / "compare_test_unseen_1000_eg.json"))
-acc = {k.split(":")[0] + (" eg" if k.endswith(".eg") else ""): v["overall"]["exec_acc"] for k, v in unseen.items()}
-base, best = acc["baseline_t5"], acc["gat_t5 eg"]
+@st.cache_data
+def highlights():
+    unseen = json.loads((RESULTS / "compare_test_unseen_1000_eg.json").read_text(encoding="utf-8"))
+    baseline_unseen = unseen["baseline_t5:test_unseen"]["overall"]["exec_acc"]
+    gat_unseen = unseen["gat_t5:test_unseen.sample1000.eg"]["overall"]["exec_acc"]
+    raw = json.loads((RESULTS / "aml_check_gat_aml_v3.json").read_text(encoding="utf-8"))
+    repaired = json.loads((RESULTS / "aml_check_gat_aml_v3_repaired.json").read_text(encoding="utf-8"))
+    return baseline_unseen, gat_unseen, sum(r["gat"]["exec_guided"] for r in raw), \
+        sum(r["gat"]["exec_guided"] for r in repaired), len(repaired)
 
 
-def financial(name):
-    rows = json.load(open(RESULTS / f"{name}.json", encoding="utf-8"))
-    return 100 * max(sum(r[k]["exec_guided"] for r in rows) for k in ["baseline", "gat"]) / len(rows)
+baseline_unseen, gat_unseen, raw_correct, repaired_correct, financial_n = highlights()
 
-
-zero, adapted = financial("aml_check"), financial("aml_check_adapted")
+st.space("medium")
+st.caption("FINANCIAL TEXT-TO-CYPHER")
+st.title("Ask the graph. Get an answer.")
+st.write("A graph attention model translates plain-English questions into Cypher for financial transactions.")
+st.space("small")
 with st.container(horizontal=True):
-    st.metric("Unseen databases: GAT + execution check", f"{best:.1f}%", f"{best - base:+.1f} pts vs baseline",
-              border=True, height="stretch", help="Execution accuracy on 1,000 questions from 3 databases never "
-                                                   "seen in training")
-    st.metric("Financial questions: best setup after domain adaptation", f"{adapted:.0f}%",
-              f"{adapted - zero:+.0f} pts vs zero-shot", border=True, height="stretch",
-              help="Best of baseline and GAT, with execution check, on 55 hand-written financial questions")
-    st.metric("Benchmark data", "27,529 pairs", border=True, height="stretch",
-              help="Question-Cypher pairs over 11 Neo4j databases (Mind the Query benchmark)")
+    st.page_link("app_pages/ask.py", label="Try the demo", icon=":material/arrow_forward:")
+    st.page_link("app_pages/how_it_works.py", label="How it works", icon=":material/account_tree:")
+
+st.space("large")
+with st.container(border=True):
+    st.caption("FINANCIAL GRAPH · 55 QUESTIONS")
+    st.metric("GAT with schema/value repair", f"{100 * repaired_correct / financial_n:.1f}%",
+              border=False)
+    st.caption(f"{repaired_correct} correct answers · Raw fine-tuned GAT: "
+               f"{raw_correct}/{financial_n} ({100 * raw_correct / financial_n:.1f}%)")
+
+st.space("medium")
+st.caption(f"On unseen graph schemas, GAT reached {gat_unseen:.1f}% versus {baseline_unseen:.1f}% "
+           "for the CodeT5+ baseline. Explore the full comparison on the Results page.")
+st.page_link("app_pages/results.py", label="Explore results", icon=":material/arrow_forward:")
+st.caption("Repair rules were developed using these financial questions; independent evaluation is still needed.")

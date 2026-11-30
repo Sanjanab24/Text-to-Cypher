@@ -1,0 +1,3 @@
+{"epoch": 0, "train_loss": 0.123, "val_exec_acc": 66.5, "val_validity": 91.5, "minutes": 5.1}
+{"epoch": 1, "train_loss": 0.0309, "val_exec_acc": 65.25, "val_validity": 90.5, "minutes": 3.6}
+{"epoch": 2, "train_loss": 0.0248, "val_exec_acc": 66.25, "val_validity": 89.75, "minutes": 3.5}

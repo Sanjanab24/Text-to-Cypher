@@ -44,6 +44,10 @@ def main():
     ap.add_argument("--batch_size", type=int, default=8)
     ap.add_argument("--grad_accum", type=int, default=2)
     ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--backbone_lr", type=float,
+                    help="for GAT runs, learning rate for the pretrained CodeT5+ backbone")
+    ap.add_argument("--gat_lr", type=float,
+                    help="for GAT runs, learning rate for schema-linking and GAT layers")
     ap.add_argument("--patience", type=int, default=3, help="stop after this many epochs without val gain")
     ap.add_argument("--limit", type=int, default=0, help="use only N training pairs (smoke test)")
     ap.add_argument("--gat", action="store_true", help="add the GAT schema encoder (Phase 4)")
@@ -79,7 +83,19 @@ def main():
     else:
         model = T5ForConditionalGeneration.from_pretrained(start, dtype=torch.float32).to(device)
     model.gradient_checkpointing_enable()
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
+    if args.gat and (args.backbone_lr is not None or args.gat_lr is not None):
+        backbone_lr = args.backbone_lr if args.backbone_lr is not None else args.lr
+        gat_lr = args.gat_lr if args.gat_lr is not None else args.lr
+        backbone_params = [p for name, p in model.named_parameters() if name.startswith("t5.")]
+        schema_params = [p for name, p in model.named_parameters() if not name.startswith("t5.")]
+        opt = torch.optim.AdamW(
+            [{"params": backbone_params, "lr": backbone_lr},
+             {"params": schema_params, "lr": gat_lr}],
+            weight_decay=0.01,
+        )
+        print(f"GAT differential learning rates: backbone={backbone_lr:g}, schema={gat_lr:g}")
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     steps_per_epoch = math.ceil(len(train) / args.batch_size / args.grad_accum)
     sched = get_linear_schedule_with_warmup(opt, int(0.05 * steps_per_epoch * args.epochs),
                                             steps_per_epoch * args.epochs)

@@ -13,6 +13,7 @@ from pathlib import Path
 import torch
 
 from aml_questions import AML_QUESTIONS
+from cypher_repair import repair_candidates
 from evaluate import fingerprint, is_ordered, run
 from inference import candidates, choose, load_model
 from neo4j_utils import get_driver
@@ -39,6 +40,8 @@ def main():
     ap.add_argument("--baseline", default="baseline_t5")
     ap.add_argument("--gat", default="gat_t5")
     ap.add_argument("--out", default="aml_check", help="writes results/<out>.json")
+    ap.add_argument("--repair_gat", action="store_true",
+                    help="apply schema/value repair candidates to the GAT only")
     args = ap.parse_args()
     driver = get_driver()
     gold = gold_results(driver)
@@ -59,6 +62,8 @@ def main():
         model, tok, gat = load_model(run_name, device)
         for r, item, g in zip(out, AML_QUESTIONS, gold):
             cands = candidates(model, tok, gat, r["question"], "aml", device)
+            if key == "gat" and args.repair_gat:
+                cands = repair_candidates(driver, r["question"], cands, "aml")
             k, _ = choose(driver, cands, "aml")
             exec_top = correct(cands[0], item, g)
             exec_guided = exec_top if k == 0 else correct(cands[k], item, g)

@@ -47,9 +47,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (e:Entity {entity_type: 'Individual'}) RETURN e.name",
+   "top": "MATCH (e:Entity) WHERE e.entity_type = 'Individual' RETURN e.name",
    "exec_top": true,
-   "guided": "MATCH (e:Entity {entity_type: 'Individual'}) RETURN e.name",
+   "guided": "MATCH (e:Entity) WHERE e.entity_type = 'Individual' RETURN e.name",
    "exec_guided": true
   }
  },
@@ -173,7 +173,7 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (t:TRANSFERRED_TO) RETURN DISTINCT t.laundering_pattern",
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() RETURN DISTINCT t.laundering_pattern",
    "exec_top": false,
    "guided": "MATCH ()-[t:TRANSFERRED_TO]->() RETURN DISTINCT t.laundering_pattern",
    "exec_guided": false
@@ -209,9 +209,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (e:Entity) RETURN count(e) AS numEntities",
+   "top": "MATCH (e:Entity) RETURN COUNT(e) AS numEntities",
    "exec_top": true,
-   "guided": "MATCH (e:Entity) RETURN count(e) AS numEntities",
+   "guided": "MATCH (e:Entity) RETURN COUNT(e) AS numEntities",
    "exec_guided": true
   }
  },
@@ -227,9 +227,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (a:Account) RETURN count(a) AS numAccounts",
+   "top": "MATCH (a:Account) RETURN COUNT(a) AS totalAccounts",
    "exec_top": true,
-   "guided": "MATCH (a:Account) RETURN count(a) AS numAccounts",
+   "guided": "MATCH (a:Account) RETURN COUNT(a) AS totalAccounts",
    "exec_guided": true
   }
  },
@@ -263,9 +263,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (b:Bank {is_crypto: 'True'}) RETURN count(b) AS numCryptoBanks",
+   "top": "MATCH (b:Bank) WHERE b.is_crypto = 'True' RETURN count(b) AS numCryptoBanks",
    "exec_top": false,
-   "guided": "MATCH (b:Bank {is_crypto: 'True'}) RETURN count(b) AS numCryptoBanks",
+   "guided": "MATCH (b:Bank) WHERE b.is_crypto = 'True' RETURN count(b) AS numCryptoBanks",
    "exec_guided": false
   }
  },
@@ -335,9 +335,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Euro' RETURN avg(t.amount_paid) AS avgPaid",
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Euro' RETURN avg(t.amount_paid) AS averagePaid",
    "exec_top": true,
-   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Euro' RETURN avg(t.amount_paid) AS avgPaid",
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Euro' RETURN avg(t.amount_paid) AS averagePaid",
    "exec_guided": true
   }
  },
@@ -371,9 +371,9 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH (e:Entity)-[:OWNS]->() WHERE e.entity_type = 'corporations' RETURN count(e) AS numEntities",
+   "top": "MATCH (e:Entity) WHERE e.entity_type = 'corporations' RETURN count(e) AS numCorporations",
    "exec_top": false,
-   "guided": "MATCH (e:Entity)-[:OWNS]->() WHERE e.entity_type = 'corporations' RETURN count(e) AS numEntities",
+   "guided": "MATCH (e:Entity) WHERE e.entity_type = 'corporations' RETURN count(e) AS numCorporations",
    "exec_guided": false
   }
  },
@@ -389,9 +389,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (b:Bank {name: 'Portugal Bank #4507'}) RETURN b.country AS country",
+   "top": "MATCH (b:Bank {name: 'Portugal Bank #4507'}) RETURN b.country",
    "exec_top": true,
-   "guided": "MATCH (b:Bank {name: 'Portugal Bank #4507'}) RETURN b.country AS country",
+   "guided": "MATCH (b:Bank {name: 'Portugal Bank #4507'}) RETURN b.country",
    "exec_guided": true
   }
  },
@@ -533,9 +533,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (e:Entity)-[:OWNS]->(:Account)-[:HELD_AT]->(:Bank) WHERE e.is_crypto = 'True' RETURN DISTINCT e.name",
+   "top": "MATCH (e:Entity)-[:OWNS]->(:Account)-[:HELD_AT]->(:Bank) WHERE e.is_crypto = 'crypto' RETURN DISTINCT e.name",
    "exec_top": false,
-   "guided": "MATCH (e:Entity)-[:OWNS]->(:Account)-[:HELD_AT]->(:Bank) WHERE e.is_crypto = 'True' RETURN DISTINCT e.name",
+   "guided": "MATCH (e:Entity)-[:OWNS]->(:Account)-[:HELD_AT]->(:Bank) WHERE e.is_crypto = 'crypto' RETURN DISTINCT e.name",
    "exec_guided": false
   }
  },
@@ -587,9 +587,9 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.receiving_currency <> t.payment_currency AND t.amount_paid > 10000 RETURN t.transaction_id",
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.receiving_currency <> t.payment_currency AND t.amount_paid > 1000000 RETURN t.transaction_id",
    "exec_top": false,
-   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.receiving_currency <> t.payment_currency AND t.amount_paid > 10000 RETURN t.transaction_id",
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.receiving_currency <> t.payment_currency AND t.amount_paid > 1000000 RETURN t.transaction_id",
    "exec_guided": false
   }
  },
@@ -605,9 +605,9 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH (a:Account)-[:HELD_AT]->(:Bank {country: 'German'})-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN DISTINCT a.account_number",
+   "top": "MATCH (:Bank {country: 'German'})<-[:HELD_AT]-(a:Account)-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN DISTINCT a.account_number",
    "exec_top": false,
-   "guided": "MATCH (a:Account)-[:HELD_AT]->(:Bank {country: 'German'})-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN DISTINCT a.account_number",
+   "guided": "MATCH (:Bank {country: 'German'})<-[:HELD_AT]-(a:Account)-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN DISTINCT a.account_number",
    "exec_guided": false
   }
  },
@@ -623,10 +623,10 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (a:Account)-[:HELD_AT]->(:Bank {country: 'Switzerland'}), (a)-[:OWNS]->(e:Entity {entity_type: 'Individual'}) RETURN a.account_number",
-   "exec_top": false,
-   "guided": "MATCH (a:Account)-[:HELD_AT]->(:Bank {country: 'Switzerland'}), (a)-[:OWNS]->(e:Entity {entity_type: 'Individual'}) RETURN a.account_number",
-   "exec_guided": false
+   "top": "MATCH (e:Entity {entity_type: 'Individual'})-[:OWNS]->(a:Account)-[:HELD_AT]->(:Bank {country: 'Switzerland'}) RETURN a.account_number",
+   "exec_top": true,
+   "guided": "MATCH (e:Entity {entity_type: 'Individual'})-[:OWNS]->(a:Account)-[:HELD_AT]->(:Bank {country: 'Switzerland'}) RETURN a.account_number",
+   "exec_guided": true
   }
  },
  {
@@ -641,10 +641,10 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.laundering_pattern = 'CYCLE' RETURN e.name",
-   "exec_top": false,
-   "guided": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.laundering_pattern = 'CYCLE' RETURN e.name",
-   "exec_guided": false
+   "top": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.laundering_pattern = 'CYCLE' RETURN DISTINCT e.name",
+   "exec_top": true,
+   "guided": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.laundering_pattern = 'CYCLE' RETURN DISTINCT e.name",
+   "exec_guided": true
   }
  },
  {
@@ -659,9 +659,9 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(:Bank) WHERE t.is_laundering AND t.country <> t.country RETURN t.transaction_id",
+   "top": "MATCH (:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN t.transaction_id",
    "exec_top": false,
-   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(:Bank) WHERE t.is_laundering RETURN t.transaction_id",
+   "guided": "MATCH (:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN t.transaction_id",
    "exec_guided": false
   }
  },
@@ -677,10 +677,10 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.amount_paid > 100000000 AND t.payment_currency = 'US Dollar' RETURN t.transaction_id",
-   "exec_top": true,
-   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.amount_paid > 100000000 AND t.payment_currency = 'US Dollar' RETURN t.transaction_id",
-   "exec_guided": true
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.amount_paid > 1000000 RETURN t.transaction_id",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.amount_paid > 1000000 RETURN t.transaction_id",
+   "exec_guided": false
   }
  },
  {
@@ -715,8 +715,8 @@
   "gat": {
    "top": "MATCH (e:Entity)-[:OWNS]->(:Account) RETURN e.name AS entityName, count(DISTINCT account) AS numAccounts ORDER BY numAccounts DESC LIMIT 1",
    "exec_top": false,
-   "guided": "MATCH (e:Entity)-[:OWNS]->(:Account) RETURN e.name AS entityName, count(DISTINCT e) AS numEntities ORDER BY numEntities DESC LIMIT 1",
-   "exec_guided": false
+   "guided": "MATCH (e:Entity)-[:OWNS]->(a:Account) RETURN e.name AS entityName, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 1",
+   "exec_guided": true
   }
  },
  {
@@ -733,8 +733,8 @@
   "gat": {
    "top": "MATCH (a:Account)-[:HELD_AT]->(:Bank) WHERE a.country IS NOT NULL RETURN a.country AS country, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 5",
    "exec_top": false,
-   "guided": "MATCH (a:Account)-[:HELD_AT]->(:Bank) RETURN a.country AS country, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 5",
-   "exec_guided": false
+   "guided": "MATCH (a:Account)-[:HELD_AT]->(b:Bank) WHERE b.country IS NOT NULL RETURN b.country AS country, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 5",
+   "exec_guided": true
   }
  },
  {
@@ -749,9 +749,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->(b:Account) WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
    "exec_top": true,
-   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->(b:Account) WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
    "exec_guided": true
   }
  },
@@ -767,9 +767,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (a:Account)-[:HELD_AT]->(b:Bank) WITH b, count(a) AS accountCount ORDER BY accountCount DESC LIMIT 5 RETURN b.name, accountCount",
+   "top": "MATCH (a:Account)-[:HELD_AT]->(b:Bank) WITH b, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 5 RETURN b.name, numAccounts",
    "exec_top": true,
-   "guided": "MATCH (a:Account)-[:HELD_AT]->(b:Bank) WITH b, count(a) AS accountCount ORDER BY accountCount DESC LIMIT 5 RETURN b.name, accountCount",
+   "guided": "MATCH (a:Account)-[:HELD_AT]->(b:Bank) WITH b, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 5 RETURN b.name, numAccounts",
    "exec_guided": true
   }
  },
@@ -893,9 +893,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE date(t.timestamp) IS NOT NULL RETURN date(t.timestamp) AS date, count(t) AS numTransfers ORDER BY date",
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.timestamp IS NOT NULL RETURN date(t.timestamp) AS date, count(t) AS numTransfers ORDER BY date",
    "exec_top": true,
-   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE date(t.timestamp) IS NOT NULL RETURN date(t.timestamp) AS date, count(t) AS numTransfers ORDER BY date",
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.timestamp IS NOT NULL RETURN date(t.timestamp) AS date, count(t) AS numTransfers ORDER BY date",
    "exec_guided": true
   }
  },
@@ -929,9 +929,9 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN count(t) AS numLaundering",
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true RETURN count(t) AS numLaundering",
    "exec_top": true,
-   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering RETURN count(t) AS numLaundering",
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true RETURN count(t) AS numLaundering",
    "exec_guided": true
   }
  },
@@ -947,9 +947,9 @@
    "exec_guided": false
   },
   "gat": {
-   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->(b:Account) WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
    "exec_top": true,
-   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->(b:Account) WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WITH a, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN a.account_number, n",
    "exec_guided": true
   }
  },
@@ -965,8 +965,8 @@
    "exec_guided": true
   },
   "gat": {
-   "top": "MATCH (e:Entity)-[:OWNS]->(a:Account) RETURN e.name AS entityName, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 1",
-   "exec_top": true,
+   "top": "MATCH (e:Entity)-[:OWNS]->(:Account) RETURN e.name AS entityName, count(DISTINCT account) AS numAccounts ORDER BY numAccounts DESC LIMIT 1",
+   "exec_top": false,
    "guided": "MATCH (e:Entity)-[:OWNS]->(a:Account) RETURN e.name AS entityName, count(a) AS numAccounts ORDER BY numAccounts DESC LIMIT 1",
    "exec_guided": true
   }

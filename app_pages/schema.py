@@ -4,6 +4,10 @@ from app_utils import pick_database
 from gat_model import KINDS, schema_graph
 from serialize import SCHEMAS, grouped_edges, internal, schema_text
 
+st.caption("GRAPH EXPLORER  /  SCHEMA STRUCTURE")
+st.title("Inside the schema", icon=":material/hub:")
+st.write("Explore the labels, relationships, and properties that the model uses to ground each question.")
+
 graph = pick_database("schema")
 view = st.segmented_control("View", ["Labels and relationships", "Graph seen by the GAT encoder"],
                             default="Labels and relationships", key="schema_view")

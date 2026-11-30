@@ -121,3 +121,24 @@ After adaptation the baseline is slightly ahead (7 questions only the baseline g
 p = 0.34, not significant). Reading: the GAT encoder helps most when the schema is new (zero-shot and unseen
 benchmark graphs); once the model is trained on the target schema, schema linking can be learned from the data
 directly and the advantage disappears. Remaining errors are mostly multi-hop retrieval (3-4 of 10 correct).
+
+## Current financial GAT run and repair-assisted system
+
+`src/make_aml_train_v2.py` deterministically resamples the 981 original synthetic pairs to 400 per category
+(2,000 total). The `gat_aml_v3` run starts from `gat_t5/best`, mixes in 1,000 Mind the Query replay examples,
+and trains for three epochs with backbone LR `1e-5` and GAT/schema-layer LR `5e-5`. Validation on 400 questions
+from the entity-resolution graph selected epoch 0 as the best checkpoint (66.5% execution accuracy). That
+validation score is not the financial score.
+
+| Financial setup | Correct / 55 | Execution accuracy |
+|---|---:|---:|
+| Earlier adapted GAT + execution check | 40 | 72.7% |
+| Balanced `gat_aml_v3` + execution check | 43 | 78.2% |
+| Balanced GAT + `src/cypher_repair.py` + execution check | 49 | 89.1% |
+
+The repair stage proposes changes to generated candidates using schema metadata and bounded value lookups,
+including literal normalization, numeric magnitudes, and selected `DISTINCT`/non-null projections. The six
+additional correct cases are documented in `results/aml_check_gat_aml_v3_repaired.json`. Because these repairs
+were developed after inspecting the 55 financial questions, **89.1% is a development-set score**, not an
+independent estimate of generalization. Raw fine-tuned GAT remains 78.2% on this set. A new held-out financial
+test set is the next evaluation requirement.

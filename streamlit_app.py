@@ -10,14 +10,17 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
-st.set_page_config(page_title="Text-to-Cypher with graph attention", page_icon=":material/hub:", layout="wide")
+st.set_page_config(page_title="GraphLens | Financial text-to-Cypher", page_icon=":material/hub:",
+                   layout="wide", initial_sidebar_state="collapsed")
 
 page = st.navigation(
     [
-        st.Page("app_pages/ask.py", title="Ask a question", icon=":material/chat:", default=True),
+        st.Page("app_pages/overview.py", title="Overview", icon=":material/home:", default=True),
+        st.Page("app_pages/ask.py", title="Try the model", icon=":material/chat:"),
         st.Page("app_pages/results.py", title="Results", icon=":material/bar_chart:"),
+        st.Page("app_pages/how_it_works.py", title="Method", icon=":material/account_tree:"),
+        st.Page("app_pages/schema.py", title="Graph schema", icon=":material/hub:"),
     ],
     position="top",
 )
-st.title(page.title, icon=page.icon)
 page.run()

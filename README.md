@@ -1,4 +1,4 @@
-# Graph Attention Transformer Framework for Natural Language to Cypher Query Generation in Financial Transaction Graphs
+# GraphLens: graph attention for financial text-to-Cypher
 
 Ask a graph database a question in plain English and get the answer. The system translates the question into
 **Cypher** (the query language of Neo4j), runs it, and returns the result, with a focus on **financial transaction
@@ -18,17 +18,18 @@ in the labels, relationships and properties of a database the model may never ha
 
 On **55 hand-written financial questions** over a Neo4j graph of **5.08 million transfers** built from IBM AMLworld:
 
-| Setup | Before fine-tuning | After financial fine-tuning |
-|---|---|---|
-| Baseline (CodeT5+) | 25.5% | 78.2% |
-| Baseline + execution check | 27.3% | 80.0% |
-| GAT | 30.9% | 70.9% |
-| **GAT + execution check (our model)** | **34.5%** | **72.7%** |
+| Setup | Correct | Execution accuracy |
+|---|---:|---:|
+| Zero-shot GAT + execution check | 19 / 55 | 34.5% |
+| Earlier GAT adaptation + execution check | 40 / 55 | 72.7% |
+| **Balanced GAT adaptation (`gat_aml_v3`) + execution check** | **43 / 55** | **78.2%** |
+| **Balanced GAT + schema/value repair** | **49 / 55** | **89.1%** |
+| Adapted CodeT5+ baseline + execution check | 44 / 55 | 80.0% |
 
-- On a financial database the model has never seen, our model is the strongest setup.
-- Financial fine-tuning more than doubles accuracy; questions about transfer details (amount, currency, laundering
-  flag) go from 0 to 16 of 25.
-- After fine-tuning the baseline is slightly ahead, but not significantly (McNemar test, p = 0.34).
+The 89.1% repair-assisted score is a **development-set result**: repair rules were refined after examining errors
+on these same 55 questions. A fresh held-out financial set is needed to estimate generalization. The 78.2% score
+is the fine-tuned GAT without the repair step. On 1,000 questions from unseen graph schemas, GAT + execution check
+scores **60.5%**, compared with **50.5%** for the CodeT5+ baseline.
 
 Metric: **execution accuracy**, meaning the generated query returns the same result as the reference query.
 Full details are in [EXPERIMENTS.md](EXPERIMENTS.md).
@@ -45,7 +46,8 @@ graph LR
     G --> L
     E --> D[CodeT5+ decoder<br/>4 beam candidates]
     L --> D
-    D --> X{Execution check<br/>on Neo4j}
+    D --> R[Schema/value repair<br/>financial graph]
+    R --> X{Execution check<br/>on Neo4j}
     X --> A[Answer + Cypher]
 ```
 
@@ -55,8 +57,12 @@ graph LR
    node vectors join the encoder output, so the decoder sees both the words and the schema graph.
 3. **Execution check:** beam search proposes 4 queries; each runs on Neo4j (read-only) and the first that returns
    rows is kept. The reference answer is never used.
-4. **Financial fine-tuning:** the model learns Cypher from the Mind the Query benchmark, then is fine-tuned on 981
-   synthetic financial questions (test values held out) mixed with 3,000 replayed benchmark pairs.
+4. **Financial fine-tuning:** the current GAT run starts from the cross-schema checkpoint and trains on 2,000
+   category-balanced financial examples with 1,000 replayed benchmark pairs. The best checkpoint is selected on
+   the benchmark validation graph.
+5. **Schema/value repair:** for financial queries, the app proposes conservative corrections to candidate Cypher
+   before execution. It can normalize stored values, numeric magnitudes and selected projections. The original
+   candidates remain available.
 
 | Part | Parameters |
 |---|---|
@@ -71,7 +77,8 @@ graph LR
 | [Mind the Query](https://github.com/endeavorXx/Mind-the-Query) | 27,529 question-Cypher pairs, 11 Neo4j databases | Learning Cypher (training, validation) |
 | [IBM AMLworld HI-Small](https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) (CDLA-Sharing 1.0) | 5,078,345 transfers, 518,581 accounts, 166,207 entities, 30,470 banks | Financial transaction graph |
 | Financial test set (ours, `src/aml_questions.py`) | 55 questions with reference Cypher | Financial evaluation |
-| Synthetic financial training set (ours, `src/make_aml_train.py`) | 981 question-Cypher pairs | Financial fine-tuning |
+| Original synthetic financial training set (`src/make_aml_train.py`) | 981 question-Cypher pairs | Earlier adaptation |
+| Balanced financial training set (`src/make_aml_train_v2.py`) | 2,000 category-balanced examples | Current GAT adaptation |
 
 Datasets and trained models are **not** in this repository (size and licences); see the setup steps below.
 
@@ -87,7 +94,7 @@ Financial graph schema:
 
 ```
 streamlit_app.py           web demo (entry point)
-app_pages/                 demo pages (ask a question, results)
+app_pages/                 overview, live demo, results, method and schema pages
 src/
   load_mtq_graphs.py       load the Mind the Query databases into Neo4j
   build_aml_graph.py       build the financial graph from AMLworld
@@ -99,6 +106,8 @@ src/
   evaluate.py              execution accuracy, exact match, validity
   aml_questions.py         55 financial test questions
   make_aml_train.py        synthetic financial training data
+  make_aml_train_v2.py     deterministic category balancing for current GAT run
+  cypher_repair.py         financial schema/value repair candidates
   check_aml.py             financial evaluation
   inference.py, app_utils.py   single-question inference for the demo
 SETUP.md  DATA.md  EXPERIMENTS.md   detailed setup, data notes and results
@@ -142,17 +151,19 @@ All commands run from the project folder with Neo4j running (PowerShell shown).
 .venv\Scripts\python.exe src\train_baseline.py --gat --run gat_t5 --epochs 2
 ```
 
-**Fine-tune on financial data**
+**Fine-tune the current financial GAT run**
 
 ```bash
 .venv\Scripts\python.exe src\make_aml_train.py
-.venv\Scripts\python.exe src\train_baseline.py --gat --run gat_aml --init_from gat_t5 --extra data/processed/aml_train.jsonl --replay 3000 --epochs 2 --lr 5e-5
+.venv\Scripts\python.exe src\make_aml_train_v2.py --per_category 400
+.venv\Scripts\python.exe src\train_baseline.py --gat --run gat_aml_v3 --init_from gat_t5 --extra data/processed/aml_train_v2.jsonl --replay 1000 --epochs 3 --backbone_lr 1e-5 --gat_lr 5e-5
 ```
 
 **Evaluate on the financial test set**
 
 ```bash
-.venv\Scripts\python.exe src\check_aml.py --baseline baseline_aml --gat gat_aml --out aml_check_adapted
+.venv\Scripts\python.exe src\check_aml.py --baseline baseline_aml --gat gat_aml_v3 --out aml_check_gat_aml_v3
+.venv\Scripts\python.exe src\check_aml.py --baseline baseline_aml --gat gat_aml_v3 --repair_gat --out aml_check_gat_aml_v3_repaired
 ```
 
 **Run the demo**
@@ -162,14 +173,16 @@ All commands run from the project folder with Neo4j running (PowerShell shown).
 ```
 
 Open http://localhost:8501, choose a database, and type a question or click a sample. The app shows the answer, with
-the generated Cypher in a dropdown. It uses the financially fine-tuned model for the financial graph.
+the generated Cypher in an expander. It uses `gat_aml_v3` with schema/value repair for the financial graph.
+The trained checkpoints and Neo4j databases are local assets, so a clone needs the setup in [SETUP.md](SETUP.md)
+and a trained or copied `models/gat_aml_v3/best` checkpoint before the live demo can answer questions.
 
 ## Limitations and future work
 
-- The model must guess how values are spelled in the database ("Partnership" vs "partnerships").
+- Value linking and repair cover only a subset of database values and query forms.
 - Long questions with several conditions remain hard (complex retrieval).
-- After fine-tuning, the graph encoder no longer beats the baseline.
-- Future work: value linking, grammar-constrained decoding, schema augmentation, real banking data.
+- The repair-assisted financial result needs an independent held-out evaluation set.
+- Future work: broader value linking, grammar-constrained decoding, schema augmentation, real banking data.
 
 ## Team
 
