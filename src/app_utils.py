@@ -3,11 +3,8 @@ import json
 from pathlib import Path
 
 import streamlit as st
-import torch
 
 from aml_questions import AML_QUESTIONS, DEMO
-from inference import load_model
-from neo4j_utils import get_driver
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
@@ -15,7 +12,7 @@ DATA = ROOT / "data/processed/mtq"
 
 MODELS = {"baseline": ("baseline_t5", "Baseline (CodeT5+)"), "gat": ("gat_t5", "GAT model (ours)")}
 # the financial graph uses the models fine-tuned on synthetic financial pairs (domain adaptation)
-ADAPTED = {"baseline": "baseline_aml", "gat": "gat_aml_v3"}
+ADAPTED = {"baseline": "baseline_aml_v6", "gat": "gat_aml_v6"}
 
 # graph key -> (display name, how the model relates to it)
 GRAPHS = {
@@ -61,6 +58,8 @@ def pick_database(key, default_group="Financial", combined=False):
 
 @st.cache_resource
 def device():
+    import torch
+
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -78,11 +77,15 @@ def run_name(key, graph, use_adapted=True):
 
 @st.cache_resource(show_spinner="Loading model...")
 def model(run):
+    from inference import load_model
+
     return load_model(run, device())
 
 
 @st.cache_resource
 def driver():
+    from neo4j_utils import get_driver
+
     return get_driver()
 
 

@@ -1,0 +1,16 @@
+{
+  "benchmark_sha256": "055AB0669180EE74586470A5DBB96A81ADB788912F3ACD56A83664CE68FF9925",
+  "verified_on": "2026-12-12",
+  "database": "aml",
+  "graph_counts": {
+    "banks": 30470,
+    "entities": 166207,
+    "accounts": 518581,
+    "transfers": 5078345
+  },
+  "reference_queries": 100,
+  "execution_errors": 0,
+  "empty_results": 0,
+  "command": ".\\.venv\\Scripts\\python.exe -B src\\check_aml.py --holdout --verify",
+  "model_predictions_inspected": false
+}

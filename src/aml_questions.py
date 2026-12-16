@@ -160,7 +160,7 @@ AML_QUESTIONS = [
       "RETURN t.laundering_pattern, count(t)", CA, "For each laundering pattern, how many transfers are there?"),
 ]
 
-# sample questions in the demo app (answered correctly by the fine-tuned GAT model)
+# sample questions in the demo app
 DEMO = [
     "How many transfers are marked as laundering?",
     "Which payment currency has the highest total amount paid in laundering transfers?",

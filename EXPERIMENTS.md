@@ -1,7 +1,8 @@
 # Experiments
 
-The current financial system uses a GAT schema encoder, category-balanced financial adaptation, and an
-financial-only schema/value repair step. The saved reports under `results/` support the tables below.
+The current financial system uses a GAT schema encoder, focused financial adaptation, and
+four-beam execution checking. Earlier repair experiments are recorded below. The saved reports
+under `results/` support the tables.
 See [SETUP.md](SETUP.md) for environment and reproduction commands and [DATA.md](DATA.md) for data provenance.
 Execution accuracy means the predicted Cypher returns the same result as the reference query.
 
@@ -161,7 +162,7 @@ including literal normalization, numeric magnitudes, and selected `DISTINCT`/non
 repair-assisted evaluation has six more correct answers than raw `gat_aml_v3`; per-question outputs are in
 `results/aml_check_gat_aml_v3.json` and `results/aml_check_gat_aml_v3_repaired.json`. Because repair rules
 were developed after inspecting these 55 financial questions, **89.1% is a development-set score**, not an
-independent estimate of generalization. A new held-out financial test set is needed.
+independent estimate of generalization. The later v5 holdout result is reported below.
 
 Reproduce the two reports with:
 
@@ -170,7 +171,177 @@ Reproduce the two reports with:
 .venv\Scripts\python.exe src\check_aml.py --baseline baseline_aml --gat gat_aml_v3 --repair_gat --out aml_check_gat_aml_v3_repaired
 ```
 
-The five-page Streamlit demo uses `gat_aml_v3` and financial repair for the `aml` graph, while the other
+The earlier five-page Streamlit demo used `gat_aml_v3` and financial repair for the `aml` graph, while the other
 graphs use `gat_t5`. It can show the top raw GAT candidate alongside the query selected after execution
 checks and possible repair. Saved report JSON supports the Results page; live answers also need local model
 checkpoints and Neo4j databases.
+
+## Financial GAT v4: frozen comparison protocol
+
+The pre-upgrade files, results, and complete `gat_aml_v3` run are saved under
+`snapshots/2026-12-12_pre_gat_upgrade/`. The v4, v5, and v6 experiments use new run names;
+the current app selects v6 for financial questions.
+
+The new synthetic adaptation file has **1,885 unique question-Cypher pairs**:
+the original 981 plus 904 new pairs from 19 compositional query families.
+Unlike v2, no category balancing is achieved by copying rows. Its category
+counts are 224 simple retrieval, 576 simple aggregation, 267 evaluation,
+417 complex retrieval, and 401 complex aggregation. These remain synthetic
+pairs, not independent user questions.
+
+The 55 old financial questions are now explicitly the **development set**.
+`--financial_val` selects the best epoch by raw greedy execution accuracy on
+these questions. It does not use repair or execution-guided beam selection.
+The same rule applies to both models. This avoids selecting a financial
+checkpoint using entity-resolution accuracy, as v3 did.
+
+The new 100-question, 20-family financial benchmark is in
+`benchmarks/aml_holdout_v1.jsonl`. It was frozen before v4 training or model
+predictions. `src/audit_aml_splits.py` reports zero exact question, exact
+Cypher, or normalized Cypher-shape overlap with training/development data.
+All 100 gold queries were verified against Neo4j with nonempty results. See
+`benchmarks/README.md` for the frozen SHA-256 and one-shot protocol.
+
+The v4 development reproduction commands were:
+
+```powershell
+.\.venv\Scripts\python.exe -B src\audit_aml_splits.py
+.\.venv\Scripts\python.exe -B src\train_baseline.py --run baseline_aml_v4 --init_from baseline_t5 --extra data/processed/aml_train_v3.jsonl --replay 1000 --epochs 5 --patience 2 --lr 1e-5 --financial_val
+.\.venv\Scripts\python.exe -B src\train_baseline.py --gat --run gat_aml_v4 --init_from gat_t5 --extra data/processed/aml_train_v3.jsonl --replay 1000 --epochs 5 --patience 2 --backbone_lr 1e-5 --gat_lr 5e-5 --financial_val
+```
+
+The two models start from their respective cross-schema checkpoints, use the
+same new financial examples, the same 1,000 replay examples, and the same
+backbone learning rate and training schedule. The GAT layers use the higher
+learning rate already supported by the training script. Report the matched
+text-only baseline, raw GAT, and repaired GAT system separately. A positive
+GAT financial gain is not assumed; only the measured sealed-set result can
+support that claim.
+
+If Neo4j disconnects during financial validation, recheck that epoch before
+continuing. On 2026-12-12, epoch 1 of `gat_aml_v4` logged 5/55 with only 6/55
+valid queries while Neo4j went offline; that score is not reliable. The epoch
+1 weights are in `models/gat_aml_v4/last.pt`, and `best` remains epoch 0.
+After restarting `aml`, epoch 1 was revalidated on 2026-12-14 at 38/55
+(69.09% raw greedy execution accuracy, 96.36% validity). This supersedes its
+outage-affected log line and made epoch 1 the new best checkpoint. The next
+normal GAT command resumes at epoch 2. The validator now raises on connection
+failures instead of counting them as model errors.
+
+The completed `gat_aml_v4` run reached its best raw greedy financial
+development accuracy at epoch 2: **39/55 (70.91%)**, with 100% Cypher
+execution validity. Epoch 4 tied the score; the checkpoint remains epoch 2
+because selection updates only on a strict improvement. This is a development
+result and does not establish a gain over the earlier GAT or the text-only
+model. The matched `baseline_aml_v4` selected epoch 3 at **38/55 (69.09%)**
+raw greedy development accuracy using the same data and checkpoint rule.
+The GAT is one development question ahead. At this stage, the sealed benchmark had not
+yet been scored. `check_aml.py` now saves progress to a `.partial.json` file and
+raises on Neo4j connection failures; rerunning the same command resumes it.
+
+## Focused GAT v5 development
+
+The v4 per-question development report is `results/aml_check_gat_aml_v4_dev.json`.
+With four-beam decoding, the GAT scored **40/55 raw top-beam** and **41/55
+with execution checking**; the matched text-only model scored **39/55** and
+**40/55**, respectively. These remain development scores. The GAT's raw errors
+include case-sensitive `is_crypto` values, corporation naming, million-scale
+amounts, sender/receiver traversal, and distinct attempt counting.
+
+`src/make_aml_train_v4.py` adds 559 unique examples across 18 targeted query
+families. Its focused output contains all 559 new examples plus 559 unique
+older financial examples. Continuation from the v4 best checkpoint uses these
+1,118 financial pairs and 500 Mind the Query replay pairs. Lower learning
+rates reduce the chance of overwriting the previously learned Cypher behavior.
+The same data, replay count, backbone learning rate, epoch budget, and
+financial checkpoint rule apply to GAT and text-only models. This is a single
+development-driven continuation, not an independent test result.
+
+```powershell
+.\.venv\Scripts\python.exe -B src\make_aml_train_v4.py
+.\.venv\Scripts\python.exe -B src\audit_aml_splits.py --train data/processed/aml_train_v4_focus.jsonl
+.\.venv\Scripts\python.exe -B src\train_baseline.py --gat --run gat_aml_v5 --init_from gat_aml_v4 --extra data/processed/aml_train_v4_focus.jsonl --replay 500 --epochs 3 --patience 2 --backbone_lr 5e-6 --gat_lr 2e-5 --financial_val
+.\.venv\Scripts\python.exe -B src\train_baseline.py --run baseline_aml_v5 --init_from baseline_aml_v4 --extra data/processed/aml_train_v4_focus.jsonl --replay 500 --epochs 3 --patience 2 --lr 5e-6 --financial_val
+```
+
+An 80% raw development score requires at least **44/55**, and 85% requires
+**47/55**. No score is guaranteed. Do not evaluate or tune on the frozen
+100-question benchmark until the v5 checkpoint choice is final. If v5 does
+not improve raw development accuracy, retain the v4 checkpoint and report its
+measured result rather than changing the holdout or claiming a target score.
+
+The completed `gat_aml_v5` run selected epoch 0 at **45/55 (81.82%)** raw
+greedy development execution accuracy. Epochs 1 and 2 each scored 44/55
+(80.00%). The matched `baseline_aml_v5` selected epoch 2 at **45/55
+(81.82%)** raw greedy development accuracy. The two models tie on this
+development metric. Checkpoints were selected before the holdout was scored.
+
+## V5 financial test (v1 benchmark)
+
+The frozen `benchmarks/aml_holdout_v1.jsonl` contains 100 questions from 20
+template families, five per family. After selecting the v5 checkpoints on the
+55-question development set, both models were evaluated with four-beam
+execution checking against the same Neo4j AML graph. Per-question records are
+in `results/aml_holdout_v1_raw.json` and
+`results/aml_holdout_v1_repaired.json`.
+
+| System | Correct | Execution accuracy | 95% Wilson interval |
+|---|---:|---:|---:|
+| Matched text-only `baseline_aml_v5` | 42/100 | 42.0% | 32.8–51.8% |
+| Raw `gat_aml_v5` | 48/100 | 48.0% | 38.5–57.7% |
+| `gat_aml_v5` with repair | 48/100 | 48.0% | 38.5–57.7% |
+
+GAT alone answered 13 questions correctly that the baseline missed; the
+baseline alone answered 7 that GAT missed. The observed paired gain is 6
+percentage points (exact two-sided McNemar p ≈ 0.26), so this benchmark does
+not establish a reliable overall gain. The Wilson intervals treat questions
+as independent and may be too narrow because five share each template.
+Repair changed some selected queries but produced no net accuracy gain.
+
+| Category | Baseline | GAT |
+|---|---:|---:|
+| Complex aggregation | 5/20 | 14/20 |
+| Complex retrieval | 5/20 | 0/20 |
+| Evaluation query | 20/20 | 20/20 |
+| Simple aggregation | 3/20 | 4/20 |
+| Simple retrieval | 9/20 | 10/20 |
+
+The 55-question development score of 45/55 (81.82%) for both v5 models and
+the earlier v3 repair score of 49/55 (89.1%) must not be presented as
+held-out results. The v1 holdout has now been used; any further tuning based
+on these failures needs a new sealed test set for a final generalization claim.
+
+## V6 financial continuation and new v2 test
+
+The v1 100-question set became **development data** for v6 after its v5 scores
+were inspected. `src/make_aml_train_v5.py` generated 938 unique financial
+pairs: 500 sampled from the previous focused set and 438 new pairs aimed at
+missing filters, sender/recipient direction, aggregation, and sorting/limits.
+It excludes exact v1 and 55-question development questions and gold queries.
+Both v6 models used these pairs, 500 Mind the Query replay examples, a 5e-6
+backbone learning rate, three epochs, and raw greedy execution accuracy on v1
+for checkpoint selection. The GAT/schema layers used a 2e-5 learning rate.
+
+The GAT selected epoch 2 at **91/100 (91%)** on v1; the matched text-only
+baseline selected epoch 2 at **69/100 (69%)**. These are **development scores**.
+The 50-question v2 test was frozen before v6 training. Its ten new template
+families have no exact question, exact Cypher, or normalized Cypher-shape
+overlap with the v6 training file or v1, and all 50 gold queries executed and
+returned rows on Neo4j. Its SHA-256 and verification record are in
+`benchmarks/aml_holdout_v2_verification.json`.
+
+| V2 system | Correct | Execution accuracy | 95% Wilson interval |
+|---|---:|---:|---:|
+| Matched `baseline_aml_v6` + execution checking | 32/50 | 64.0% | 50.1–75.9% |
+| `gat_aml_v6` top query | 36/50 | 72.0% | 58.3–82.5% |
+| **`gat_aml_v6` + execution checking** | **40/50** | **80.0%** | **67.0–88.8%** |
+
+Per-question results are saved in `results/aml_holdout_v2_raw.json`. GAT plus
+execution checking was uniquely correct on 9 questions; the baseline was
+uniquely correct on 1. Complex aggregation scored 20/20 GAT versus 16/20
+baseline; complex retrieval 14/15 versus 10/15; simple aggregation 6/15 for
+both. The gain is concentrated in a few template families. Five questions
+share each family, so the question-level intervals can understate uncertainty.
+Schema/value repair was **not** evaluated for v6 and is not part of this 80%
+result. Further tuning against v2 would require a new sealed test for another
+independent estimate.

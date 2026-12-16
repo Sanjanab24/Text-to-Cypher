@@ -1,0 +1,13 @@
+{
+  "benchmark_sha256": "5A36171ED61480CEBC9F60D42647CC99103EB263E3787B09DBE7B94B5151B569",
+  "verified_on": "2026-12-16",
+  "database": "aml",
+  "reference_queries": 50,
+  "execution_errors": 0,
+  "empty_results": 0,
+  "verification_method": "37 unchanged gold Cypher queries returned rows in the first full draft pass; 13 revised queries returned rows in a second pass; all 50 final gold Cypher queries were checked against that set",
+  "exact_question_overlap_with_v6_train_and_v1": 0,
+  "exact_query_overlap_with_v6_train_and_v1": 0,
+  "normalized_query_shape_overlap_with_v6_train_and_v1": 0,
+  "model_predictions_inspected": false
+}

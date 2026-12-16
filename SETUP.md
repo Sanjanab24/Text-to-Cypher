@@ -99,12 +99,19 @@ For a fresh reproduction, train the cross-schema baseline and GAT models first, 
 ```powershell
 .venv\Scripts\python.exe src\train_baseline.py --run baseline_t5
 .venv\Scripts\python.exe src\train_baseline.py --gat --run gat_t5 --epochs 2
-.venv\Scripts\python.exe src\train_baseline.py --run baseline_aml --init_from baseline_t5 --extra data/processed/aml_train.jsonl --replay 3000 --epochs 2 --lr 5e-5
-.venv\Scripts\python.exe src\train_baseline.py --gat --run gat_aml_v3 --init_from gat_t5 --extra data/processed/aml_train_v2.jsonl --replay 1000 --epochs 3 --backbone_lr 1e-5 --gat_lr 5e-5
+.venv\Scripts\python.exe -B src\make_aml_train_v3.py
+.venv\Scripts\python.exe -B src\train_baseline.py --run baseline_aml_v4 --init_from baseline_t5 --extra data/processed/aml_train_v3.jsonl --replay 1000 --epochs 5 --patience 2 --lr 1e-5 --financial_val
+.venv\Scripts\python.exe -B src\train_baseline.py --gat --run gat_aml_v4 --init_from gat_t5 --extra data/processed/aml_train_v3.jsonl --replay 1000 --epochs 5 --patience 2 --backbone_lr 1e-5 --gat_lr 5e-5 --financial_val
+.venv\Scripts\python.exe -B src\make_aml_train_v4.py
+.venv\Scripts\python.exe -B src\train_baseline.py --run baseline_aml_v5 --init_from baseline_aml_v4 --extra data/processed/aml_train_v4_focus.jsonl --replay 500 --epochs 3 --patience 2 --lr 5e-6 --financial_val
+.venv\Scripts\python.exe -B src\train_baseline.py --gat --run gat_aml_v5 --init_from gat_aml_v4 --extra data/processed/aml_train_v4_focus.jsonl --replay 500 --epochs 3 --patience 2 --backbone_lr 5e-6 --gat_lr 2e-5 --financial_val
+.venv\Scripts\python.exe -B src\make_aml_train_v5.py
+.venv\Scripts\python.exe -B src\train_baseline.py --run baseline_aml_v6 --init_from baseline_aml_v5 --extra data/processed/aml_train_v5_focus.jsonl --replay 500 --epochs 3 --patience 2 --lr 5e-6 --financial_val --financial_val_file benchmarks/aml_holdout_v1.jsonl
+.venv\Scripts\python.exe -B src\train_baseline.py --gat --run gat_aml_v6 --init_from gat_aml_v5 --extra data/processed/aml_train_v5_focus.jsonl --replay 500 --epochs 3 --patience 2 --backbone_lr 5e-6 --gat_lr 2e-5 --financial_val --financial_val_file benchmarks/aml_holdout_v1.jsonl
 ```
 
-The reported financial GAT checkpoint is `models/gat_aml_v3/best`, selected at epoch 0 by execution accuracy
-on the `entity-resolution` validation graph. Training writes logs under `results/<run>/train_log.jsonl` and
+The reported financial GAT checkpoint is `models/gat_aml_v6/best`, selected at epoch 2 by raw greedy execution accuracy
+on the previously scored 100-question v1 set, now used as development data. Training writes logs under `results/<run>/train_log.jsonl` and
 resumes from `models/<run>/last.pt` if the same run name already exists. Use a new run name for a new experiment.
 Copying an existing compatible `best` checkpoint into the corresponding `models/<run>/best` folder is another
 way to run inference without retraining.
@@ -112,15 +119,14 @@ way to run inference without retraining.
 ## 7. Evaluate and launch the app
 
 ```powershell
-.venv\Scripts\python.exe src\check_aml.py --baseline baseline_aml --gat gat_aml_v3 --out aml_check_gat_aml_v3
-.venv\Scripts\python.exe src\check_aml.py --baseline baseline_aml --gat gat_aml_v3 --repair_gat --out aml_check_gat_aml_v3_repaired
+.venv\Scripts\python.exe -B src\check_aml.py --questions_file benchmarks/aml_holdout_v2.jsonl --baseline baseline_aml_v6 --gat gat_aml_v6 --out aml_holdout_v2_raw
 .venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-The two evaluation commands save separate raw and repair-assisted financial reports. Open
+The evaluation command saves the v2 financial report. Open
 `http://localhost:8501` for the five-page demo. Its Results page can display the reports included in this
 repository; live questions need Neo4j and the relevant model checkpoints. The financial demo uses
-`gat_aml_v3` if its checkpoint is present, while other graphs use `gat_t5`.
+`gat_aml_v6` if its checkpoint is present, while other graphs use `gat_t5`.
 
 ## Colab note
 

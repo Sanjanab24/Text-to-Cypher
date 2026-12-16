@@ -58,17 +58,23 @@ laundering transfers; 3,209 match one of the eight named patterns.
 
 | Local file or source | Size | Role |
 |---|---:|---|
-| `src/aml_questions.py` | 55 hand-written questions with reference Cypher | Financial evaluation |
+| `src/aml_questions.py` | 55 hand-written questions with reference Cypher | Financial development and checkpoint selection |
 | `data/processed/aml_train.jsonl` | 981 synthetic pairs | Earlier baseline and GAT adaptation |
-| `data/processed/aml_train_v2.jsonl` | 2,000 resampled rows, 400 per category | Current `gat_aml_v3` training |
+| `data/processed/aml_train_v2.jsonl` | 2,000 resampled rows, 400 per category | Earlier `gat_aml_v3` training |
+| `data/processed/aml_train_v3.jsonl` | 1,885 unique financial pairs | V4 adaptation |
+| `data/processed/aml_train_v4_focus.jsonl` | 1,118 pairs, including 559 new focused examples | V5 continuation |
+| `data/processed/aml_train_v5_focus.jsonl` | 938 pairs, including 438 new focused examples | V6 continuation |
+| `benchmarks/aml_holdout_v1.jsonl` | 100 questions in 20 template families | V5 test, then V6 development |
+| `benchmarks/aml_holdout_v2.jsonl` | 50 questions in 10 template families | V6 financial test |
 
 `src/make_aml_train.py` builds the 981 pairs from templates and values sampled from the financial graph.
 It excludes named values used by the 55 questions and drops pairs matching a test question or query. The
 financial test questions are never included as training rows. `src/make_aml_train_v2.py` then
 deterministically resamples those 981 pairs into five equally sized categories, sampling with replacement
 where a category has fewer than 400 source pairs. The 2,000 rows are therefore not 2,000 independent examples.
-The current GAT training command also replays 1,000 benchmark training pairs; these are separate from the
-2,000 financial rows.
+That earlier GAT training command also replayed 1,000 benchmark training pairs, separate from the 2,000
+financial rows. The v5 continuation used 500 replay pairs with its 1,118 financial pairs. The current v6
+continuation uses 500 replay pairs with its 938 financial pairs.
 
 ## Gold query check (Neo4j 2026.10.1)
 
@@ -97,9 +103,13 @@ match), `verified_only`, and breakdowns by category and graph.
 
 Predictions file: one `{"id": ..., "prediction": "<cypher>"}` per line.
 
-For financial evaluation, `src/check_aml.py` compares generated queries with the 55 reference answers and
-stores each model's top beam and execution-guided choice in `results/<name>.json`. With `--repair_gat`, it
+For financial evaluation, `src/check_aml.py` compares generated queries with the 55-question development set,
+the 100-question v1 set, or the 50-question v2 test. It stores each model's top beam and execution-guided
+choice in `results/<name>.json`. With `--repair_gat`, it
 applies `src/cypher_repair.py` to GAT candidates before the execution check. The raw `gat_aml_v3` result is
 43/55 (78.2%); repair-assisted GAT is 49/55 (89.1%). The repair rules were developed after inspecting the
-same 55 questions, so 89.1% is a development-set result, not a held-out generalization estimate. See
+same 55 questions, so 89.1% is a development-set result. On the v1 100-question test, the matched v5
+baseline scored 42/100, raw GAT 48/100, and GAT with repair 48/100. After v1 was used for v6
+development, the new v2 50-question test scored matched baseline 32/50, GAT top query 36/50, and
+GAT with execution checking 40/50. See
 [EXPERIMENTS.md](EXPERIMENTS.md) for the full comparison.

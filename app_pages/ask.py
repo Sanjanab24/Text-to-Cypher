@@ -2,8 +2,6 @@ import pandas as pd
 import streamlit as st
 
 from app_utils import GRAPHS, demo_run, device, driver, examples, model
-from cypher_repair import repair_candidates
-from inference import answer, candidates
 
 DATABASES = ["aml", "covid", "healthcare", "wwc", "bloom50", "legis_graph", "pole", "twitter_trolls", "osm", "gdsc",
              "er"]
@@ -15,10 +13,26 @@ class NoAnswer(Exception):
 
 @st.cache_data(show_spinner=False, max_entries=500)
 def _ask(graph, question):
+    from neo4j.exceptions import AuthError, ServiceUnavailable
+
+    try:
+        driver().verify_connectivity()
+    except ServiceUnavailable:
+        raise NoAnswer({"cypher": "", "raw_cypher": "", "cols": [], "rows": [],
+                        "err": "Neo4j is not reachable at the address in .env. Start the Neo4j instance, "
+                               "wait for it to become available, then try again.", "error_kind": "database"})
+    except AuthError:
+        raise NoAnswer({"cypher": "", "raw_cypher": "", "cols": [], "rows": [],
+                        "err": "Neo4j rejected the login. Check NEO4J_USER and NEO4J_PASSWORD in .env.",
+                        "error_kind": "database"})
+
+    from cypher_repair import repair_candidates
+    from inference import answer, candidates
+
     m, tok, gat = model(demo_run(graph))
     raw_cands = candidates(m, tok, gat, question, graph, device())
     cands = raw_cands
-    if graph == "aml":
+    if graph == "aml" and demo_run(graph) != "gat_aml_v6":
         cands = repair_candidates(driver(), question, cands, graph)
     k, cols, rows, err = answer(driver(), cands, graph)
     res = {"cypher": cands[k], "raw_cypher": raw_cands[0], "cols": cols, "rows": rows, "err": err}
@@ -68,8 +82,9 @@ if last and last[0] == graph:
     with st.container(border=True):
         st.caption(q)
         if res["err"]:
-            st.error("The generated query could not be executed. Try rephrasing the question.",
-                     icon=":material/error:")
+            message = (res["err"] if res.get("error_kind") == "database"
+                       else "The generated query could not be executed. Try rephrasing the question.")
+            st.error(message, icon=":material/error:")
         elif not rows:
             st.info("The query ran successfully but returned no rows. Try another question or value.",
                     icon=":material/info:")
@@ -81,9 +96,10 @@ if last and last[0] == graph:
         else:
             df = pd.DataFrame([[show(v) for v in r] for r in rows], columns=cols)
             st.dataframe(df, hide_index=True, height=min(360, 38 + 35 * len(df)), alt="Answer")
-    with st.expander("Inspect the generated Cypher", icon=":material/code:"):
-        if res.get("raw_cypher") != res["cypher"]:
-            st.caption("Top raw GAT candidate")
-            st.code(res["raw_cypher"], language="cypher", wrap_lines=True)
-            st.caption("Selected query after candidate checks and possible repair")
-        st.code(res["cypher"], language="cypher", wrap_lines=True)
+    if res["cypher"]:
+        with st.expander("Inspect the generated Cypher", icon=":material/code:"):
+            if res.get("raw_cypher") != res["cypher"]:
+                st.caption("Top raw GAT candidate")
+                st.code(res["raw_cypher"], language="cypher", wrap_lines=True)
+                st.caption("Selected query after execution checks")
+            st.code(res["cypher"], language="cypher", wrap_lines=True)

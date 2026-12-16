@@ -1,0 +1,3 @@
+{"epoch": 0, "train_loss": 0.0766, "val_exec_acc": 74.0, "val_validity": 96.0, "val_set": "development_aml_holdout_v1", "minutes": 6.0}
+{"epoch": 1, "train_loss": 0.0314, "val_exec_acc": 87.0, "val_validity": 97.0, "val_set": "development_aml_holdout_v1", "minutes": 6.8}
+{"epoch": 2, "train_loss": 0.0254, "val_exec_acc": 91.0, "val_validity": 97.0, "val_set": "development_aml_holdout_v1", "minutes": 6.7}

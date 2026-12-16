@@ -20,6 +20,7 @@ from pathlib import Path
 import torch
 from transformers import T5ForConditionalGeneration, get_linear_schedule_with_warmup
 
+from aml_validation import prepare_financial_dev_gold, score_financial_dev
 from evaluate import score_predictions
 from gat_model import GATText2Cypher
 from model_utils import BACKBONE, load_tokenizer
@@ -55,6 +56,12 @@ def main():
     ap.add_argument("--extra", help="extra training pairs (jsonl), e.g. synthetic financial data")
     ap.add_argument("--replay", type=int, default=0,
                     help="with --extra: also train on this many original pairs, so earlier skills are kept")
+    ap.add_argument("--financial_val", action="store_true",
+                    help="select the checkpoint on the 55 financial development questions (raw greedy output)")
+    ap.add_argument("--financial_val_file",
+                    help="JSONL questions for financial checkpoint selection; previously scored sets are development data")
+    ap.add_argument("--revalidate_last", action="store_true",
+                    help="re-score the saved last epoch after a Neo4j outage, then exit without training")
     args = ap.parse_args()
 
     torch.manual_seed(0)
@@ -73,8 +80,27 @@ def main():
         train_pairs = random.Random(0).sample(train_pairs, min(args.replay, len(train_pairs))) + extra
         print(f"training on {len(extra)} extra + {len(train_pairs) - len(extra)} replayed pairs")
     train = encode(tok, train_pairs, with_graph=args.gat)
-    val_pairs = val_sample()[: (40 if args.limit else VAL_SAMPLE)]
-    val = encode(tok, val_pairs, with_labels=False, with_graph=args.gat)
+    if args.financial_val and not args.extra:
+        ap.error("--financial_val requires --extra financial training pairs")
+    if args.financial_val_file and not args.financial_val:
+        ap.error("--financial_val_file requires --financial_val")
+    if args.revalidate_last and not args.financial_val:
+        ap.error("--revalidate_last requires --financial_val")
+    if args.financial_val:
+        financial_questions = None
+        financial_val_name = "aml_development_55"
+        if args.financial_val_file:
+            path = ROOT / args.financial_val_file
+            financial_questions = [json.loads(line) for line in
+                                   path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            if not financial_questions:
+                ap.error(f"Financial validation file is empty: {path}")
+            financial_val_name = f"development_{path.stem}"
+        financial_gold = prepare_financial_dev_gold(
+            financial_questions) if financial_questions else prepare_financial_dev_gold()
+    else:
+        val_pairs = val_sample()[: (40 if args.limit else VAL_SAMPLE)]
+        val = encode(tok, val_pairs, with_labels=False, with_graph=args.gat)
 
     # the checkpoint is stored in fp16; train fp32 master weights under bf16 autocast
     start = ROOT / "models" / args.init_from / "best" if args.init_from else BACKBONE
@@ -109,6 +135,28 @@ def main():
         sched.load_state_dict(st["sched"])
         start_epoch, best, stale = st["epoch"] + 1, st["best"], st["stale"]
         print(f"resuming after epoch {st['epoch']} (best val exec {best:.2f})")
+    elif args.revalidate_last:
+        ap.error(f"--revalidate_last requires an existing checkpoint at {state_path}")
+
+    if args.revalidate_last:
+        financial = score_financial_dev(model, tok, device, args.gat, financial_gold,
+                                        financial_questions) if financial_questions else score_financial_dev(
+                                            model, tok, device, args.gat, financial_gold)
+        entry = {"event": "revalidated_last", "epoch": start_epoch - 1,
+                 "val_exec_acc": financial["exec_acc"], "val_validity": financial["validity"],
+                 "val_set": financial_val_name}
+        print(json.dumps(entry), flush=True)
+        with open(log_path, "a") as f:
+            f.write(json.dumps(entry) + "\n")
+        if financial["exec_acc"] > best:
+            best, stale = financial["exec_acc"], 0
+            model.save_pretrained(out_dir / "best")
+            tok.save_pretrained(out_dir / "best")
+            print(f"new best after revalidation: {best:.2f}")
+        st["best"], st["stale"] = best, stale
+        torch.save(st, state_path)
+        print("revalidation complete; run the same training command without --revalidate_last to continue")
+        return
 
     for epoch in range(start_epoch, args.epochs):
         model.train()
@@ -129,11 +177,20 @@ def main():
                 print(f"epoch {epoch} step {step}/{len(batches)} loss {total / n:.4f} "
                       f"({time.time() - t0:.0f}s)", flush=True)
 
-        preds = generate(model, tok, val, device)
-        report, _ = score_predictions("val", preds, quiet=True)
-        val_exec = report["overall"]["exec_acc"]
+        if args.financial_val:
+            financial = score_financial_dev(model, tok, device, args.gat, financial_gold,
+                                            financial_questions) if financial_questions else score_financial_dev(
+                                                model, tok, device, args.gat, financial_gold)
+            val_exec = financial["exec_acc"]
+            val_validity = financial["validity"]
+        else:
+            preds = generate(model, tok, val, device)
+            report, _ = score_predictions("val", preds, quiet=True)
+            val_exec = report["overall"]["exec_acc"]
+            val_validity = report["overall"]["validity"]
         entry = {"epoch": epoch, "train_loss": round(total / n, 4), "val_exec_acc": val_exec,
-                 "val_validity": report["overall"]["validity"], "minutes": round((time.time() - t0) / 60, 1)}
+                 "val_validity": val_validity, "val_set": financial_val_name if args.financial_val else "mtq_er_400",
+                 "minutes": round((time.time() - t0) / 60, 1)}
         print(json.dumps(entry), flush=True)
         with open(log_path, "a") as f:
             f.write(json.dumps(entry) + "\n")

@@ -1,0 +1,952 @@
+[
+ {
+  "question": "How many laundering-flagged Bitcoin transfers converted currencies?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Bitcoin' AND t.payment_currency <> t.receiving_currency RETURN count(t)",
+  "category": "Simple_Aggregation",
+  "template_family": "flagged_conversions_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_currency = 'Bitcoin' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_currency = 'Bitcoin' RETURN count(t)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Bitcoin' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Bitcoin' RETURN count(t)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many laundering-flagged ACH transfers converted currencies?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' AND t.payment_currency <> t.receiving_currency RETURN count(t)",
+  "category": "Simple_Aggregation",
+  "template_family": "flagged_conversions_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' RETURN count(t)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'ACH' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'ACH' RETURN count(t)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many laundering-flagged Cheque transfers converted currencies?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cheque' AND t.payment_currency <> t.receiving_currency RETURN count(t)",
+  "category": "Simple_Aggregation",
+  "template_family": "flagged_conversions_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Cheque' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Cheque' RETURN count(t)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Cheque' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Cheque' RETURN count(t)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many laundering-flagged Reinvestment transfers converted currencies?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Reinvestment' AND t.payment_currency <> t.receiving_currency RETURN count(t)",
+  "category": "Simple_Aggregation",
+  "template_family": "flagged_conversions_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Reinvestment' RETURN count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Reinvestment' RETURN count(t)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Reinvestment' RETURN count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Reinvestment' RETURN count(t)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "How many laundering-flagged Credit Card transfers converted currencies?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' AND t.payment_currency <> t.receiving_currency RETURN count(t)",
+  "category": "Simple_Aggregation",
+  "template_family": "flagged_conversions_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' RETURN count(t)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Credit Card' RETURN count(t)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering = true AND t.payment_format = 'Credit Card' RETURN count(t)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many unique entities received transfers paid in Yen?",
+  "gold": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.payment_currency = 'Yen' RETURN count(DISTINCT e)",
+  "category": "Simple_Aggregation",
+  "template_family": "recipient_entity_count_paid_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Yen' RETURN count(DISTINCT e)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Yen' RETURN count(DISTINCT e)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Yen' RETURN count(DISTINCT t.entity_id)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Yen' RETURN count(DISTINCT t.entity_id)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many unique entities received transfers paid in Euro?",
+  "gold": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.payment_currency = 'Euro' RETURN count(DISTINCT e)",
+  "category": "Simple_Aggregation",
+  "template_family": "recipient_entity_count_paid_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Euro' RETURN count(DISTINCT e)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Euro' RETURN count(DISTINCT e)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Euro' RETURN count(DISTINCT t.entity_id)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Euro' RETURN count(DISTINCT t.entity_id)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many unique entities received transfers paid in UK Pound?",
+  "gold": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.payment_currency = 'UK Pound' RETURN count(DISTINCT e)",
+  "category": "Simple_Aggregation",
+  "template_family": "recipient_entity_count_paid_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'UK Pound' RETURN count(DISTINCT e)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'UK Pound' RETURN count(DISTINCT e)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'UK Pound' RETURN count(DISTINCT t.entity_id)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'UK Pound' RETURN count(DISTINCT t.entity_id)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many unique entities received transfers paid in Australian Dollar?",
+  "gold": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.payment_currency = 'Australian Dollar' RETURN count(DISTINCT e)",
+  "category": "Simple_Aggregation",
+  "template_family": "recipient_entity_count_paid_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Australian Dollar' RETURN count(DISTINCT e)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Australian Dollar' RETURN count(DISTINCT e)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Australian Dollar' RETURN count(DISTINCT t.entity_id)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Australian Dollar' RETURN count(DISTINCT t.entity_id)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "How many unique entities received transfers paid in Swiss Franc?",
+  "gold": "MATCH (e:Entity)-[:OWNS]->(:Account)<-[t:TRANSFERRED_TO]-() WHERE t.payment_currency = 'Swiss Franc' RETURN count(DISTINCT e)",
+  "category": "Simple_Aggregation",
+  "template_family": "recipient_entity_count_paid_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Swiss Franc' RETURN count(DISTINCT e)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(e:Entity) WHERE t.payment_currency = 'Swiss Franc' RETURN count(DISTINCT e)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Swiss Franc' RETURN count(DISTINCT t.entity_id)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Swiss Franc' RETURN count(DISTINCT t.entity_id)",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "Count distinct sending banks involved in BIPARTITE transfers.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'BIPARTITE' RETURN count(DISTINCT b)",
+  "category": "Simple_Aggregation",
+  "template_family": "sender_bank_count_pattern",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'BIPARTITE' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'BIPARTITE' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'BIPARTITE' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'BIPARTITE' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Count distinct sending banks involved in SCATTER-GATHER transfers.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'SCATTER-GATHER' RETURN count(DISTINCT b)",
+  "category": "Simple_Aggregation",
+  "template_family": "sender_bank_count_pattern",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'SCATTER-GATHER' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'SCATTER-GATHER' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'SCATTER-GATHER' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'SCATTER-GATHER' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Count distinct sending banks involved in FAN-OUT transfers.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'FAN-OUT' RETURN count(DISTINCT b)",
+  "category": "Simple_Aggregation",
+  "template_family": "sender_bank_count_pattern",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'FAN-OUT' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'FAN-OUT' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'FAN-OUT' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'FAN-OUT' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Count distinct sending banks involved in RANDOM transfers.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'RANDOM' RETURN count(DISTINCT b)",
+  "category": "Simple_Aggregation",
+  "template_family": "sender_bank_count_pattern",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'RANDOM' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'RANDOM' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'RANDOM' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'RANDOM' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Count distinct sending banks involved in GATHER-SCATTER transfers.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'GATHER-SCATTER' RETURN count(DISTINCT b)",
+  "category": "Simple_Aggregation",
+  "template_family": "sender_bank_count_pattern",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'GATHER-SCATTER' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'GATHER-SCATTER' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'GATHER-SCATTER' RETURN count(DISTINCT b)",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern = 'GATHER-SCATTER' RETURN count(DISTINCT b)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Give five latest transaction IDs for flagged Credit Card payments.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+  "category": "Complex_Retrieval",
+  "template_family": "recent_flagged_format_ids",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Credit Card' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Give five latest transaction IDs for flagged Cash payments.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cash' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+  "category": "Complex_Retrieval",
+  "template_family": "recent_flagged_format_ids",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cash' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cash' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cash' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cash' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Give five latest transaction IDs for flagged ACH payments.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+  "category": "Complex_Retrieval",
+  "template_family": "recent_flagged_format_ids",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'ACH' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Give five latest transaction IDs for flagged Bitcoin payments.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Bitcoin' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+  "category": "Complex_Retrieval",
+  "template_family": "recent_flagged_format_ids",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Bitcoin' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Bitcoin' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id LIMIT 5",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Bitcoin' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Bitcoin' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Give five latest transaction IDs for flagged Cheque payments.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cheque' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+  "category": "Complex_Retrieval",
+  "template_family": "recent_flagged_format_ids",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cheque' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cheque' WITH t ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5 RETURN t.transaction_id",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cheque' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.is_laundering AND t.payment_format = 'Cheque' RETURN t.transaction_id ORDER BY t.timestamp DESC, t.transaction_id DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which five banks sent the most Credit Card transfers? Return names and counts.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Credit Card' RETURN b.name, count(t) AS n ORDER BY n DESC, b.name LIMIT 5",
+  "category": "Complex_Aggregation",
+  "template_family": "top_sender_banks_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Credit Card' WITH b, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN b.name, n",
+   "exec_top": false,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Credit Card' WITH b, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN b.name, n",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Credit Card' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Credit Card' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which five banks sent the most ACH transfers? Return names and counts.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN b.name, count(t) AS n ORDER BY n DESC, b.name LIMIT 5",
+  "category": "Complex_Aggregation",
+  "template_family": "top_sender_banks_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which five banks sent the most Reinvestment transfers? Return names and counts.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN b.name, count(t) AS n ORDER BY n DESC, b.name LIMIT 5",
+  "category": "Complex_Aggregation",
+  "template_family": "top_sender_banks_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' WITH b, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN b.name, n",
+   "exec_top": false,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' WITH b, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN b.name, n",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which five banks sent the most Cash transfers? Return names and counts.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cash' RETURN b.name, count(t) AS n ORDER BY n DESC, b.name LIMIT 5",
+  "category": "Complex_Aggregation",
+  "template_family": "top_sender_banks_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cash' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cash' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cash' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cash' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which five banks sent the most Cheque transfers? Return names and counts.",
+  "gold": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN b.name, count(t) AS n ORDER BY n DESC, b.name LIMIT 5",
+  "category": "Complex_Aggregation",
+  "template_family": "top_sender_banks_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' WITH b, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN b.name, n",
+   "exec_top": false,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' WITH b, count(t) AS n ORDER BY n DESC LIMIT 5 RETURN b.name, n",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_top": true,
+   "guided": "MATCH (b:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN b.name, count(t) AS n ORDER BY n DESC LIMIT 5",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "How much was paid in total by ACH transfers between banks in different countries?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'ACH' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+  "category": "Complex_Aggregation",
+  "template_family": "cross_border_paid_total_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'ACH' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'ACH' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'ACH' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'ACH' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "How much was paid in total by Cash transfers between banks in different countries?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cash' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+  "category": "Complex_Aggregation",
+  "template_family": "cross_border_paid_total_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cash' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cash' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cash' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cash' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "How much was paid in total by Reinvestment transfers between banks in different countries?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Reinvestment' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+  "category": "Complex_Aggregation",
+  "template_family": "cross_border_paid_total_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Reinvestment' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Reinvestment' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Reinvestment' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Reinvestment' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "How much was paid in total by Wire transfers between banks in different countries?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Wire' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+  "category": "Complex_Aggregation",
+  "template_family": "cross_border_paid_total_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Wire' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Wire' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Wire' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Wire' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "How much was paid in total by Cheque transfers between banks in different countries?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cheque' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+  "category": "Complex_Aggregation",
+  "template_family": "cross_border_paid_total_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cheque' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cheque' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cheque' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_top": true,
+   "guided": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_format = 'Cheque' AND b1.country <> b2.country RETURN sum(t.amount_paid)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "List the first ten recipient account numbers for transfers paid in Canadian Dollar where more than 10000 was received.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Canadian Dollar' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+  "category": "Complex_Retrieval",
+  "template_family": "large_recipient_accounts_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Canadian Dollar' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": false,
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Canadian Dollar' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Canadian Dollar' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Canadian Dollar' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "List the first ten recipient account numbers for transfers paid in UK Pound where more than 10000 was received.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'UK Pound' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+  "category": "Complex_Retrieval",
+  "template_family": "large_recipient_accounts_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'UK Pound' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": false,
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'UK Pound' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'UK Pound' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'UK Pound' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "List the first ten recipient account numbers for transfers paid in Bitcoin where more than 10000 was received.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Bitcoin' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+  "category": "Complex_Retrieval",
+  "template_family": "large_recipient_accounts_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Bitcoin' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": false,
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Bitcoin' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Bitcoin' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Bitcoin' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "List the first ten recipient account numbers for transfers paid in Shekel where more than 10000 was received.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Shekel' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+  "category": "Complex_Retrieval",
+  "template_family": "large_recipient_accounts_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Shekel' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": false,
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Shekel' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Shekel' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Shekel' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "List the first ten recipient account numbers for transfers paid in Yen where more than 10000 was received.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Yen' AND t.amount_received > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+  "category": "Complex_Retrieval",
+  "template_family": "large_recipient_accounts_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Yen' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": false,
+   "guided": "MATCH (a:Account)-[t:TRANSFERRED_TO]->() WHERE t.payment_currency = 'Yen' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Yen' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(a:Account) WHERE t.payment_currency = 'Yen' AND t.amount_paid > 10000 RETURN DISTINCT a.account_number AS account ORDER BY account LIMIT 10",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which laundering patterns occurred in cross-border transfers paid in Shekel?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_currency = 'Shekel' AND b1.country <> b2.country AND t.laundering_pattern IS NOT NULL RETURN DISTINCT t.laundering_pattern",
+  "category": "Complex_Retrieval",
+  "template_family": "cross_border_patterns_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Shekel' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Shekel' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Shekel' AND t.payment_format = 'Cross-border' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Shekel' AND t.payment_format = 'Cross-border' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": false
+  }
+ },
+ {
+  "question": "Which laundering patterns occurred in cross-border transfers paid in Euro?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_currency = 'Euro' AND b1.country <> b2.country AND t.laundering_pattern IS NOT NULL RETURN DISTINCT t.laundering_pattern",
+  "category": "Complex_Retrieval",
+  "template_family": "cross_border_patterns_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Euro' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Euro' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Euro' AND t.payment_format = 'Cross-border' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Euro' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which laundering patterns occurred in cross-border transfers paid in Yuan?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_currency = 'Yuan' AND b1.country <> b2.country AND t.laundering_pattern IS NOT NULL RETURN DISTINCT t.laundering_pattern",
+  "category": "Complex_Retrieval",
+  "template_family": "cross_border_patterns_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Yuan' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Yuan' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Yuan' AND t.payment_format = 'Cross-border' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Yuan' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which laundering patterns occurred in cross-border transfers paid in Ruble?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_currency = 'Ruble' AND b1.country <> b2.country AND t.laundering_pattern IS NOT NULL RETURN DISTINCT t.laundering_pattern",
+  "category": "Complex_Retrieval",
+  "template_family": "cross_border_patterns_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Ruble' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Ruble' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Ruble' AND t.payment_format = 'Cross-border' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'Ruble' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Which laundering patterns occurred in cross-border transfers paid in UK Pound?",
+  "gold": "MATCH (b1:Bank)<-[:HELD_AT]-(:Account)-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b2:Bank) WHERE t.payment_currency = 'UK Pound' AND b1.country <> b2.country AND t.laundering_pattern IS NOT NULL RETURN DISTINCT t.laundering_pattern",
+  "category": "Complex_Retrieval",
+  "template_family": "cross_border_patterns_currency",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'UK Pound' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'UK Pound' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'UK Pound' AND t.payment_format = 'Cross-border' RETURN DISTINCT t.laundering_pattern",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.laundering_pattern IS NOT NULL AND t.payment_currency = 'UK Pound' RETURN DISTINCT t.laundering_pattern",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "For Wire transfers, total received amounts by recipient bank country.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Wire' RETURN b.country, sum(t.amount_received)",
+  "category": "Complex_Aggregation",
+  "template_family": "received_totals_by_bank_country",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Wire' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Wire' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Wire' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Wire' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "For Cash transfers, total received amounts by recipient bank country.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Cash' RETURN b.country, sum(t.amount_received)",
+  "category": "Complex_Aggregation",
+  "template_family": "received_totals_by_bank_country",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(:Bank) WHERE t.payment_format = 'Cash' RETURN t.receiving_currency, sum(t.amount_received)",
+   "exec_top": false,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(:Bank) WHERE t.payment_format = 'Cash' RETURN t.receiving_currency, sum(t.amount_received)",
+   "exec_guided": false
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Cash' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Cash' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "For Credit Card transfers, total received amounts by recipient bank country.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Credit Card' RETURN b.country, sum(t.amount_received)",
+  "category": "Complex_Aggregation",
+  "template_family": "received_totals_by_bank_country",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Credit Card' AND b.country IS NOT NULL RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Credit Card' AND b.country IS NOT NULL RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Credit Card' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Credit Card' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "For Bitcoin transfers, total received amounts by recipient bank country.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Bitcoin' RETURN b.country, sum(t.amount_received)",
+  "category": "Complex_Aggregation",
+  "template_family": "received_totals_by_bank_country",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Bitcoin' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Bitcoin' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Bitcoin' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Bitcoin' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "For Reinvestment transfers, total received amounts by recipient bank country.",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Reinvestment' RETURN b.country, sum(t.amount_received)",
+  "category": "Complex_Aggregation",
+  "template_family": "received_totals_by_bank_country",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Reinvestment' AND b.country IS NOT NULL RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Reinvestment' AND b.country IS NOT NULL RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Reinvestment' RETURN b.country, sum(t.amount_received)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->(:Account)-[:HELD_AT]->(b:Bank) WHERE t.payment_format = 'Reinvestment' RETURN b.country, sum(t.amount_received)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Among Cheque transfers, how many were paid in each currency?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN t.payment_currency, count(t)",
+  "category": "Complex_Aggregation",
+  "template_family": "paid_currency_counts_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Cheque' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Among ACH transfers, how many were paid in each currency?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN t.payment_currency, count(t)",
+  "category": "Complex_Aggregation",
+  "template_family": "paid_currency_counts_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'ACH' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Among Reinvestment transfers, how many were paid in each currency?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN t.payment_currency, count(t)",
+  "category": "Complex_Aggregation",
+  "template_family": "paid_currency_counts_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Reinvestment' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Among Wire transfers, how many were paid in each currency?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Wire' RETURN t.payment_currency, count(t)",
+  "category": "Complex_Aggregation",
+  "template_family": "paid_currency_counts_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Wire' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Wire' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Wire' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Wire' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  }
+ },
+ {
+  "question": "Among Bitcoin transfers, how many were paid in each currency?",
+  "gold": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Bitcoin' RETURN t.payment_currency, count(t)",
+  "category": "Complex_Aggregation",
+  "template_family": "paid_currency_counts_by_format",
+  "paraphrase_of": null,
+  "baseline": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Bitcoin' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Bitcoin' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  },
+  "gat": {
+   "top": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Bitcoin' RETURN t.payment_currency, count(t)",
+   "exec_top": true,
+   "guided": "MATCH ()-[t:TRANSFERRED_TO]->() WHERE t.payment_format = 'Bitcoin' RETURN t.payment_currency, count(t)",
+   "exec_guided": true
+  }
+ }
+]

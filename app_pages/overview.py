@@ -11,13 +11,13 @@ def highlights():
     unseen = json.loads((RESULTS / "compare_test_unseen_1000_eg.json").read_text(encoding="utf-8"))
     baseline_unseen = unseen["baseline_t5:test_unseen"]["overall"]["exec_acc"]
     gat_unseen = unseen["gat_t5:test_unseen.sample1000.eg"]["overall"]["exec_acc"]
-    raw = json.loads((RESULTS / "aml_check_gat_aml_v3.json").read_text(encoding="utf-8"))
-    repaired = json.loads((RESULTS / "aml_check_gat_aml_v3_repaired.json").read_text(encoding="utf-8"))
-    return baseline_unseen, gat_unseen, sum(r["gat"]["exec_guided"] for r in raw), \
-        sum(r["gat"]["exec_guided"] for r in repaired), len(repaired)
+    financial = json.loads((RESULTS / "aml_holdout_v2_raw.json").read_text(encoding="utf-8"))
+    return (baseline_unseen, gat_unseen,
+            sum(r["baseline"]["exec_guided"] for r in financial),
+            sum(r["gat"]["exec_guided"] for r in financial), len(financial))
 
 
-baseline_unseen, gat_unseen, raw_correct, repaired_correct, financial_n = highlights()
+baseline_unseen, gat_unseen, baseline_correct, gat_correct, financial_n = highlights()
 
 st.space("medium")
 st.caption("FINANCIAL TEXT-TO-CYPHER")
@@ -30,14 +30,14 @@ with st.container(horizontal=True):
 
 st.space("large")
 with st.container(border=True):
-    st.caption("FINANCIAL GRAPH · 55 QUESTIONS")
-    st.metric("GAT with schema/value repair", f"{100 * repaired_correct / financial_n:.1f}%",
+    st.caption("FINANCIAL GRAPH · 50 NEW TEST QUESTIONS")
+    st.metric("GAT execution accuracy", f"{100 * gat_correct / financial_n:.1f}%",
               border=False)
-    st.caption(f"{repaired_correct} correct answers · Raw fine-tuned GAT: "
-               f"{raw_correct}/{financial_n} ({100 * raw_correct / financial_n:.1f}%)")
+    st.caption(f"{gat_correct}/{financial_n} correct · matched CodeT5+ baseline: "
+               f"{baseline_correct}/{financial_n} ({100 * baseline_correct / financial_n:.1f}%)")
 
 st.space("medium")
 st.caption(f"On unseen graph schemas, GAT reached {gat_unseen:.1f}% versus {baseline_unseen:.1f}% "
            "for the CodeT5+ baseline. Explore the full comparison on the Results page.")
 st.page_link("app_pages/results.py", label="Explore results", icon=":material/arrow_forward:")
-st.caption("Repair rules were developed using these financial questions; independent evaluation is still needed.")
+st.caption("The 91/100 v6 score used development questions. The 50-question result above is the new test result.")

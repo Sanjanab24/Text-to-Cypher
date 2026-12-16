@@ -96,13 +96,18 @@ def same_result(driver, cypher, gold, graph):
     return fingerprint(rows, ordered) == fingerprint(gold_rows, ordered)
 
 
-def choose(driver, cands, graph):
+def choose(driver, cands, graph, fail_on_connection_error=False):
     """Execution-guided choice: first beam that runs and returns rows, else first that runs, else the top beam.
     Returns (index, [status per tried beam])."""
     status, first_valid = [], None
     for k, q in enumerate(cands):
         cols, rows, err = run_query(driver, q, graph, limit=1)
         if err:
+            if fail_on_connection_error and any(marker in err.lower() for marker in
+                    ("serviceunavailable", "sessionexpired", "databaseunavailable",
+                     "couldn't connect", "failed to establish connection",
+                     "connectionacquisitiontimeout")):
+                raise RuntimeError(f"Neo4j connection failed during execution guidance: {err}")
             status.append("error")
             continue
         if rows:
